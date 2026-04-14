@@ -217,6 +217,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   const description = document.getElementById("description").value.trim();
   const submittedBy = document.getElementById("submittedBy").value.trim();
   const address = document.getElementById("address").value.trim();
+  const photoFile = document.getElementById("photoUpload").files[0];
 
   if (!description || !submittedBy) {
     alert("Please fill in Description and Your Name.");
@@ -229,26 +230,65 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
 
   const lat = marker.getLatLng().lat;
   const lng = marker.getLatLng().lng;
+  let imageUrl = "";
 
+  const apiKey = CONFIG.API_KEY;
+  // ✅ Upload to ImgBB if photo is selected
+  if (photoFile) {
+    try {
+      const formData = new FormData();
+      formData.append("image", photoFile);
+      const response = await fetch("https://api.imgbb.com/1/upload?key=${apiKey}", {
+        method: "POST",
+        body: formData
+      });
+      const data = await response.json();
+      imageUrl = data.data.url; // public image link
+    } catch (err) {
+      console.error("Image upload failed:", err);
+      alert("Image upload failed. Submitting without photo.");
+    }
+  }
+
+  // ✅ Now submit to your Google Form
   const formData = new FormData();
   formData.append("entry.871862830", description);
   formData.append("entry.956493276", submittedBy);
   formData.append("entry.1089082775", address);
   formData.append("entry.1905521699", lat);
   formData.append("entry.408058304", lng);
+  formData.append("entry.143928374", imageUrl); // <-- Add a new column for image URL
 
   try {
     await fetch(FORM_URL, { method: "POST", mode: "no-cors", body: formData });
-    alert("Location sent! Your selection will be added after approval.");
+    alert("🎃 Location sent! Your submission will appear after approval.");
+
+    // reset form
     document.getElementById("description").value = "";
     document.getElementById("submittedBy").value = "";
     document.getElementById("address").value = "";
+    document.getElementById("photoUpload").value = "";
+    document.getElementById("photoPreview").style.display = "none";
     if (marker) map.removeLayer(marker);
     marker = null;
     drawer.classList.remove("open");
     toggleBtn.textContent = "Submit a New House!";
   } catch (err) {
     console.error("Submission failed:", err);
-    alert("Error connecting to Google Form.");
+    alert("Error submitting to Google Form.");
   }
 });
+
+document.getElementById("photoUpload").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const preview = document.getElementById("photoPreview");
+      preview.src = ev.target.result;
+      preview.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  }
+});
+

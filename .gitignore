@@ -1,1 +1,4 @@
 .halloween_venv
+config.js
+# Local Netlify folder
+.netlify

@@ -29,6 +29,12 @@
     <input id="description" type="text" placeholder="Description (e.g. lights, spooky theme)">
     <input id="submittedBy" type="text" placeholder="Your Name">
     <input id="address" type="text" placeholder="Address (optional)">
+    
+    <label for="photoUpload">Upload a photo (optional):</label>
+    <input id="photoUpload" type="file" accept="image/*">
+    <img id="photoPreview" style="max-width:100%;border-radius:8px;margin-top:8px;display:none;">
+
+    
     <button id="submitBtn">Send Location</button>
   </div>
 
@@ -39,6 +45,7 @@
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
   <!-- Custom JS -->
+  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
